@@ -10,14 +10,14 @@ public final class JobsApi: JobsApiProtocol {
         self.appScheduler = appScheduler
     }
 
-    public func getJobsList() -> AnyPublisher<JobsListDTO, JobsApiError> {
+    public func getJobsList(limit: Int, offset: Int) -> AnyPublisher<JobsListDTO, JobsApiError> {
         var components = URLComponents()
         components.scheme = "https"
         components.host = "himalayas.app"
         components.path = "/jobs/api"
         components.queryItems = [
-            URLQueryItem(name: "limit", value: "100"),
-            URLQueryItem(name: "offset", value: "10")
+            URLQueryItem(name: "limit", value: String(limit)),
+            URLQueryItem(name: "offset", value: String(offset))
         ]
 
         guard let url = components.url else {

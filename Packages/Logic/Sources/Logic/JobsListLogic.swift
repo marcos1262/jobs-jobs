@@ -19,4 +19,8 @@ public class JobsListLogic {
     public func getJobsList() -> AnyPublisher<Void, JobsListError> {
         return jobsListRepository.getJobsList().eraseToAnyPublisher()
     }
+
+    public func onReachListEnd() {
+        if
+    }
 }

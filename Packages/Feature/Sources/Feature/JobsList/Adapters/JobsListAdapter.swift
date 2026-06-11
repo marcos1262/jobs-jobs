@@ -22,8 +22,9 @@ public struct JobsListAdapter: View {
         JobsListPage(listUiState: viewModel.state,
                      onItemTapped: { job in
             viewModel.onJobSelected(job)
-        }, onAboutThisAppSelected: {
-            onAboutThisAppSelected?()
+        }, onAboutThisAppSelected: onAboutThisAppSelected,
+                     onReachListEnd: {
+            viewModel.onReachListEnd()
         })
         .onReceive(viewModel.$navigationDestination, perform: { job in
             guard let job = job else { return }

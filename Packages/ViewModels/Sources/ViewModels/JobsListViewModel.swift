@@ -4,12 +4,6 @@ import Logic
 
 public final class JobsListViewModel: ObservableObject {
 
-    public enum UiState: Equatable {
-        case loading
-        case error(error: JobsListError)
-        case ready(jobs: [Job])
-    }
-
     @Published public var state: UiState = .loading
     @Published public var navigationDestination: Job?
     @Published public var error: JobsListError? = nil
@@ -19,15 +13,27 @@ public final class JobsListViewModel: ObservableObject {
 
     public init(logic: JobsListLogic) {
         self.logic = logic
+        setupBindings()
+        onPageLoaded()
+    }
 
+    public func onJobSelected(_ job: Job) {
+        navigationDestination = job
+    }
+
+    public func onReachListEnd() {
+        logic.onReachListEnd()
+    }
+
+    // MARK: Private methods
+
+    private func setupBindings() {
         logic.$jobsList
-            .sink(receiveValue: { [weak self] jobsList in
-                guard let jobsList = jobsList else { return }
-                self?.state = .ready(jobs: jobsList.jobs)
+            .sink(receiveValue: { [weak self] state in
+                guard let state = state else { return }
+                self?.state = .ready(state)
             })
             .store(in: &cancellables)
-
-        onPageLoaded()
     }
 
     private func onPageLoaded() {
@@ -44,8 +50,35 @@ public final class JobsListViewModel: ObservableObject {
             }, receiveValue: { _ in })
             .store(in: &cancellables)
     }
+}
 
-    public func onJobSelected(_ job: Job) {
-        navigationDestination = job
+// MARK: - State
+
+public extension JobsListViewModel {
+
+    enum UiState: Equatable {
+        case loading
+        case error(error: JobsListError)
+        case ready(UiReadyState)
+    }
+
+    struct UiReadyState: Equatable {
+        public let jobs: [Job]
+        public let isMoreDataAvailable: Bool
+        public let paginationState: UiPaginationState
+
+        public init(jobs: [Job],
+                    isMoreDataAvailable: Bool,
+                    paginationState: UiPaginationState) {
+            self.jobs = jobs
+            self.isMoreDataAvailable = isMoreDataAvailable
+            self.paginationState = paginationState
+        }
+    }
+
+    enum UiPaginationState: Equatable {
+        case loading
+        case error
+        case ready
     }
 }

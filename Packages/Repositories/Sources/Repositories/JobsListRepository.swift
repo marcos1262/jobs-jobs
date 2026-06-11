@@ -16,9 +16,9 @@ public class JobsListRepository {
         jobsListProvider.getJobsList()
             .handleEvents(receiveOutput: { [weak self] jobsList in
                 self?.jobsList = JobsList(offset: jobsList.offset,
-                         limit: jobsList.limit,
-                         totalCount: jobsList.totalCount,
-                         jobs: jobsList.jobs.map { job in
+                                          limit: jobsList.limit,
+                                          totalCount: jobsList.totalCount,
+                                          jobs: jobsList.jobs.map { job in
                     Job(title: job.title)
                 })
             })
@@ -26,6 +26,6 @@ public class JobsListRepository {
             .mapError { error in
                 JobsListError.connectionError(innerError: error)
             }
-        .eraseToAnyPublisher()
+            .eraseToAnyPublisher()
     }
 }

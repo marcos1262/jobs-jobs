@@ -2,7 +2,7 @@ import Combine
 import Foundation
 
 public protocol JobsApiProtocol {
-    func getJobsList() -> AnyPublisher<JobsListDTO, JobsApiError>
+    func getJobsList(limit: Int, offset: Int) -> AnyPublisher<JobsListDTO, JobsApiError>
 }
 
 public enum JobsDomainApiError: DomainApiError {
